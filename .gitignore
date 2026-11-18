@@ -88,3 +88,8 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Claude Code (local only, not part of the package)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
