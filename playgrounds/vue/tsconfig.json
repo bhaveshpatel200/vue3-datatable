@@ -1,0 +1,12 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "jsx": "preserve",
+        "isolatedDeclarations": false,
+        "types": ["vite/client", "node"],
+        "paths": {
+            "@bhplugin/vue3-datatable": ["../../packages/vue/src/index.ts"]
+        }
+    },
+    "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "vite.config.ts", "playwright.config.ts"]
+}

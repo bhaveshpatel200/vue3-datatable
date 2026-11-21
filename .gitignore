@@ -89,7 +89,14 @@ sw.*
 # Vim swap files
 *.swp
 
+# TypeScript incremental build info
+*.tsbuildinfo
+
 # Claude Code (local only, not part of the package)
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# Playwright
+test-results/
+playwright-report/

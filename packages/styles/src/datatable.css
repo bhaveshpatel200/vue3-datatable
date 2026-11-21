@@ -1,0 +1,661 @@
+/*
+ * bhplugin data table styles (v4)
+ *
+ * Three layers:
+ *   1. Theme tokens (--bh-primary, --bh-text, ...): about 15 values that restyle the whole table.
+ *      Set them anywhere: on :root, on a wrapper element or on one table.
+ *   2. Component tokens (--bh-header-bg, --bh-page-button-size, ...): each defaults to a theme
+ *      token, so you only touch them for fine control. Set them on .bh-datatable or a class on it.
+ *   3. Rules: they read component tokens only.
+ *
+ * The defaults reproduce v3's look exactly. Selectors keep v3's specificity, so CSS written
+ * against v3's class names still applies.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Tokens. Declared with :where() so they have zero specificity.
+ * ------------------------------------------------------------------------- */
+
+:where(.bh-datatable) {
+    /* Theme tokens, resolved with their defaults. Set --bh-*, never the private --_bh-* names. */
+    --_bh-primary: var(--bh-primary, #4361ee);
+    --_bh-on-primary: var(--bh-on-primary, #fff);
+    --_bh-text: var(--bh-text, #0e1726);
+    --_bh-text-muted: var(--bh-text-muted, #4b5563);
+    --_bh-bg: var(--bh-bg, #fff);
+    --_bh-surface: var(--bh-surface, #f6f7fa);
+    --_bh-border: var(--bh-border, #e0e6ed);
+    --_bh-hover: var(--bh-hover, #f9fafb);
+    --_bh-active: var(--bh-active, #f3f4f6);
+    --_bh-shadow-color: var(--bh-shadow-color, rgb(0 0 0 / 0.1));
+    --_bh-radius: var(--bh-radius, 0.25rem);
+    --_bh-spacing: var(--bh-spacing, 1rem);
+    --_bh-font-size: var(--bh-font-size, 0.875rem);
+    --_bh-line-height: var(--bh-line-height, 1.25rem);
+
+    /* Table */
+    --bh-table-bg: transparent;
+    --bh-header-bg: var(--_bh-surface);
+    --bh-header-color: var(--_bh-text);
+    --bh-header-font-weight: 700;
+    --bh-footer-bg: var(--bh-header-bg);
+    --bh-row-border-color: var(--_bh-surface);
+    --bh-row-striped-bg: color-mix(in srgb, var(--_bh-border) 15%, transparent);
+    --bh-row-hover-bg: var(--_bh-hover);
+    --bh-cell-border-color: var(--_bh-surface);
+    --bh-sticky-bg: var(--_bh-surface);
+    --bh-cell-padding-y: calc(var(--_bh-spacing) * 0.75);
+    --bh-cell-padding-x: var(--_bh-spacing);
+    --bh-compact-cell-padding-y: calc(var(--_bh-spacing) * 0.5);
+    --bh-compact-cell-padding-x: calc(var(--_bh-spacing) * 0.75);
+    --bh-container-radius: var(--_bh-radius);
+
+    /* Sorting */
+    --bh-sort-color: color-mix(in srgb, var(--_bh-text) 20%, transparent);
+    --bh-sort-active-color: var(--_bh-primary);
+    --bh-sort-gap: calc(var(--_bh-spacing) * 0.75);
+
+    /* Inputs: column filters and the page-size dropdown */
+    --bh-control-bg: var(--_bh-bg);
+    --bh-control-color: var(--_bh-text);
+    --bh-control-border: var(--_bh-border);
+    --bh-control-radius: var(--_bh-radius);
+    --bh-control-focus-ring: color-mix(in srgb, var(--_bh-border) 40%, transparent);
+    --bh-focus-outline: var(--_bh-primary);
+    --bh-filter-height: 30px;
+    --bh-filter-button-bg: var(--_bh-border);
+    --bh-filter-button-color: color-mix(in srgb, var(--_bh-text) 70%, transparent);
+    --bh-filter-button-hover-color: color-mix(in srgb, var(--_bh-text) 90%, transparent);
+
+    /* Filter menu. Its text follows --bh-text when set, otherwise the browser's button color (as in v3). */
+    --bh-menu-bg: var(--_bh-bg);
+    --bh-menu-color: var(--bh-text, ButtonText);
+    --bh-menu-radius: calc(var(--_bh-radius) * 1.5);
+    --bh-menu-shadow: 0 4px 6px -1px var(--_bh-shadow-color), 0 2px 4px -2px var(--_bh-shadow-color);
+    --bh-menu-item-hover-bg: var(--_bh-active);
+    --bh-menu-width: 180px;
+    --bh-menu-font-size: 13px;
+
+    /* Checkbox */
+    --bh-checkbox-size: 1.25rem;
+    --bh-checkbox-bg: var(--_bh-bg);
+    --bh-checkbox-border: var(--_bh-border);
+    --bh-checkbox-radius: var(--_bh-radius);
+    --bh-checkbox-checked-bg: var(--_bh-primary);
+    --bh-checkbox-mark: var(--_bh-on-primary);
+    --bh-checkbox-column-width: calc(var(--bh-checkbox-size) + 2 * var(--bh-cell-padding-x));
+
+    /* Loading */
+    --bh-loading-min-height: 300px;
+    --bh-overlay-bg: color-mix(in srgb, var(--_bh-surface) 50%, transparent);
+    --bh-loader-color: var(--_bh-primary);
+    --bh-loader-size: 84px;
+    --bh-skeleton-bg: var(--_bh-active);
+    --bh-skeleton-shine: rgb(0 0 0 / 0.05);
+    --bh-skeleton-height: 1.25rem;
+    --bh-skeleton-row-height: 2.75rem;
+
+    /* Pagination */
+    --bh-pagination-padding-y: calc(var(--_bh-spacing) * 1.25);
+    --bh-pagination-gap: var(--_bh-spacing);
+    --bh-page-gap: calc(var(--_bh-spacing) * 0.25);
+    --bh-page-button-size: 2rem;
+    --bh-page-button-radius: 9999px;
+    --bh-page-button-bg: var(--_bh-bg);
+    --bh-page-button-color: var(--_bh-text-muted);
+    --bh-page-button-border: color-mix(in srgb, var(--_bh-text) 30%, transparent);
+    --bh-page-button-active-bg: var(--_bh-primary);
+    --bh-page-button-active-color: var(--_bh-on-primary);
+    --bh-page-button-disabled-opacity: 0.5;
+    --bh-transition-duration: 200ms;
+}
+
+/* ---------------------------------------------------------------------------
+ * Built-in dark theme (opt-in). Add the class "bh-theme-dark" to the table,
+ * or "bh-theme-auto" to follow the system setting.
+ * ------------------------------------------------------------------------- */
+
+.bh-datatable.bh-theme-dark {
+    color-scheme: dark;
+    --bh-text: #e0e6ed;
+    --bh-text-muted: #888ea8;
+    --bh-bg: #1b2e4b;
+    --bh-surface: #1a2941;
+    --bh-border: #253b5c;
+    --bh-hover: #172540;
+    --bh-active: #253b5c;
+    --bh-shadow-color: rgb(0 0 0 / 0.4);
+    --bh-table-bg: #0e1726;
+    --bh-skeleton-shine: rgb(255 255 255 / 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+    .bh-datatable.bh-theme-auto {
+        color-scheme: dark;
+        --bh-text: #e0e6ed;
+        --bh-text-muted: #888ea8;
+        --bh-bg: #1b2e4b;
+        --bh-surface: #1a2941;
+        --bh-border: #253b5c;
+        --bh-hover: #172540;
+        --bh-active: #253b5c;
+        --bh-shadow-color: rgb(0 0 0 / 0.4);
+        --bh-table-bg: #0e1726;
+        --bh-skeleton-shine: rgb(255 255 255 / 0.05);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+
+.bh-datatable {
+    position: relative;
+    font-family: var(--bh-font-family, inherit);
+    font-size: var(--_bh-font-size);
+    line-height: var(--_bh-line-height);
+    font-weight: 400;
+    color: var(--_bh-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.bh-datatable *,
+.bh-datatable :after,
+.bh-datatable :before {
+    border: 0 solid transparent;
+    box-sizing: border-box;
+}
+
+/* Opt-in: buttons, inputs and dropdowns use the table's font instead of the browser's control font. */
+.bh-datatable.bh-inherit-font :is(button, input, select) {
+    font-family: inherit;
+}
+
+.bh-table-responsive button,
+.bh-table-responsive input {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+
+/* Keyboard focus. Text inputs show the caret and the focus ring instead. */
+.bh-datatable :is(button, select):focus-visible,
+.bh-table-responsive input[type='checkbox']:focus-visible + div {
+    outline: 2px solid var(--bh-focus-outline);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Plugin mount points. Rendered only when a plugin (such as Pro) asks for them.
+ * The table owns these elements; plugins own what's inside.
+ * ------------------------------------------------------------------------- */
+
+.bh-plugin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--_bh-spacing) * 0.5);
+    margin-bottom: calc(var(--_bh-spacing) * 0.5);
+}
+
+.bh-plugin-toolbar > :empty,
+.bh-plugin-toolbar:not(:has(> :not(:empty))),
+.bh-plugin-overlay:empty {
+    display: none;
+}
+
+.bh-plugin-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Table
+ * ------------------------------------------------------------------------- */
+
+.bh-table-responsive {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    border-radius: var(--bh-container-radius);
+}
+
+.bh-table-responsive.bh-loading {
+    min-height: var(--bh-loading-min-height);
+}
+
+.bh-table-responsive table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse !important;
+    background-color: var(--bh-table-bg);
+}
+
+.bh-table-responsive table thead tr {
+    background-color: var(--bh-header-bg);
+}
+
+.bh-table-responsive table tfoot tr {
+    background-color: var(--bh-footer-bg);
+}
+
+.bh-table-responsive table tbody tr td,
+.bh-table-responsive table tfoot tr th,
+.bh-table-responsive table thead tr th {
+    padding: var(--bh-cell-padding-y) var(--bh-cell-padding-x);
+    text-align: left;
+}
+
+.bh-table-responsive table tfoot tr th,
+.bh-table-responsive table thead tr th {
+    z-index: 1;
+    white-space: nowrap;
+    vertical-align: top;
+    font-weight: var(--bh-header-font-weight);
+    color: var(--bh-header-color);
+}
+
+.bh-table-responsive table :is(thead, tfoot) tr th:not(.bh-checkbox-cell) {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.bh-table-responsive table tbody tr {
+    border-bottom-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-row-border-color);
+}
+
+.bh-clickable {
+    cursor: pointer;
+}
+
+/* Skins */
+
+.bh-table-responsive table.bh-table-striped tbody tr:nth-child(odd) {
+    background-color: var(--bh-row-striped-bg);
+}
+
+.bh-table-responsive table.bh-table-hover tbody tr:hover {
+    background-color: var(--bh-row-hover-bg);
+}
+
+.bh-table-responsive table.bh-table-compact tbody tr td,
+.bh-table-responsive table.bh-table-compact thead tr th {
+    padding: var(--bh-compact-cell-padding-y) var(--bh-compact-cell-padding-x);
+}
+
+.bh-table-responsive table.bh-table-compact {
+    --bh-checkbox-column-width: calc(var(--bh-checkbox-size) + 2 * var(--bh-compact-cell-padding-x));
+}
+
+.bh-table-responsive table.bh-table-bordered tbody tr td,
+.bh-table-responsive table.bh-table-bordered thead tr th {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-cell-border-color);
+}
+
+/* Sticky header, footer and first column */
+
+.bh-table-responsive thead.bh-sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.bh-table-responsive tfoot.bh-sticky-footer {
+    position: sticky;
+    bottom: 0;
+}
+
+.bh-sticky-col {
+    position: sticky;
+    left: 0;
+    background-color: var(--bh-sticky-bg);
+}
+
+.bh-sticky-top {
+    position: sticky;
+    top: 0;
+    background-color: var(--bh-sticky-bg);
+}
+
+.bh-sticky-col.bh-sticky-offset {
+    left: var(--bh-checkbox-column-width);
+}
+
+/* Header cell and sort arrows */
+
+.bh-header-cell {
+    display: flex;
+    align-items: center;
+}
+
+.bh-sortable {
+    cursor: pointer;
+}
+
+.bh-sort {
+    margin-left: var(--bh-sort-gap);
+    display: flex;
+    align-items: center;
+}
+
+.bh-sort polygon {
+    color: var(--bh-sort-color);
+}
+
+.bh-sort polygon.bh-active {
+    color: var(--bh-sort-active-color);
+}
+
+/* ---------------------------------------------------------------------------
+ * Column filters
+ * ------------------------------------------------------------------------- */
+
+.bh-table-responsive table th .bh-filter {
+    position: relative;
+    margin-top: 0.125rem;
+    display: flex;
+    height: var(--bh-filter-height);
+    width: 100%;
+    align-items: center;
+}
+
+.bh-table-responsive table th .bh-filter > .bh-form-control {
+    box-sizing: border-box;
+    height: 100%;
+    width: 100%;
+    min-width: 60px;
+    border-top-left-radius: var(--bh-control-radius);
+    border-bottom-left-radius: var(--bh-control-radius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-control-border);
+    background-color: var(--bh-control-bg);
+    padding: calc(var(--_bh-spacing) * 0.25) calc(var(--_bh-spacing) * 0.75);
+    font-size: var(--_bh-font-size);
+    line-height: var(--_bh-line-height);
+    font-weight: 400;
+    color: var(--bh-control-color);
+    outline-width: 0;
+}
+
+.bh-table-responsive table th .bh-filter > .bh-form-control:focus {
+    box-shadow: 0 0 0 1px var(--bh-control-focus-ring);
+}
+
+.bh-table-responsive table th .bh-filter > select {
+    border-radius: var(--bh-control-radius);
+}
+
+.bh-table-responsive table th .bh-filter > button {
+    display: grid;
+    height: var(--bh-filter-height);
+    width: var(--bh-filter-height);
+    flex-shrink: 0;
+    cursor: pointer;
+    place-content: center;
+    border-top-right-radius: var(--bh-control-radius);
+    border-bottom-right-radius: var(--bh-control-radius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-control-border);
+    background-color: var(--bh-filter-button-bg);
+    background-image: none;
+    color: var(--bh-filter-button-color);
+    -webkit-appearance: button;
+}
+
+.bh-table-responsive table th .bh-filter > button:hover {
+    color: var(--bh-filter-button-hover-color);
+}
+
+.bh-filter-icon {
+    width: 1rem;
+}
+
+.bh-filter-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 1;
+    margin-top: 0.25rem;
+    width: var(--bh-menu-width);
+    white-space: normal;
+    border-radius: var(--bh-menu-radius);
+    background-color: var(--bh-menu-bg);
+    box-shadow: var(--bh-menu-shadow);
+}
+
+.bh-filter-menu-list {
+    overflow: hidden;
+    border-radius: var(--_bh-radius);
+    font-size: var(--bh-menu-font-size);
+    font-weight: 400;
+}
+
+.bh-filter-menu button {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background-color: var(--bh-menu-bg);
+    background-image: none;
+    padding: calc(var(--_bh-spacing) * 0.375) var(--_bh-spacing);
+    text-align: left;
+    color: var(--bh-menu-color);
+    -webkit-appearance: button;
+}
+
+.bh-filter-menu button:hover,
+.bh-filter-menu button.bh-active {
+    background-color: var(--bh-menu-item-hover-bg);
+    font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+ * Row selection checkbox
+ * ------------------------------------------------------------------------- */
+
+.bh-table-responsive th.bh-checkbox-cell {
+    width: 1px;
+}
+
+.bh-table-responsive input[type='checkbox'] {
+    position: absolute;
+    height: var(--bh-checkbox-size);
+    width: var(--bh-checkbox-size);
+    opacity: 0;
+}
+
+.bh-table-responsive input[type='checkbox'] + div {
+    display: grid;
+    height: var(--bh-checkbox-size);
+    width: var(--bh-checkbox-size);
+    place-content: center;
+    border-radius: var(--bh-checkbox-radius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-checkbox-border);
+    background-color: var(--bh-checkbox-bg);
+}
+
+.bh-table-responsive input[type='checkbox'] + div svg {
+    pointer-events: none;
+    display: none;
+    height: 0.75rem;
+    width: 0.75rem;
+    fill: currentColor;
+    color: var(--bh-checkbox-checked-bg);
+}
+
+.bh-table-responsive input[type='checkbox']:checked + div,
+.bh-table-responsive input[type='checkbox']:indeterminate + div {
+    border-color: var(--bh-checkbox-checked-bg);
+    background-color: var(--bh-checkbox-checked-bg);
+}
+
+.bh-table-responsive input[type='checkbox']:checked + div svg.bh-check,
+.bh-table-responsive input[type='checkbox']:indeterminate + div svg.bh-indeterminate {
+    display: flex;
+    color: var(--bh-checkbox-mark);
+}
+
+/* ---------------------------------------------------------------------------
+ * Loading
+ * ------------------------------------------------------------------------- */
+
+.bh-loader-overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    background-color: var(--bh-overlay-bg);
+}
+
+.bh-loader {
+    height: var(--bh-loader-size);
+    width: var(--bh-loader-size);
+    color: var(--bh-loader-color);
+}
+
+.bh-skeleton-row {
+    height: var(--bh-skeleton-row-height);
+}
+
+.bh-skeleton-box {
+    position: relative;
+    height: var(--bh-skeleton-height);
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--bh-skeleton-bg);
+}
+
+.bh-skeleton-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    animation: bh-shimmer 2s infinite;
+    background-image: linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--bh-skeleton-shine) 50%, transparent) 20%, var(--bh-skeleton-shine) 50%, transparent);
+}
+
+@keyframes bh-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bh-skeleton-box::after {
+        animation: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ * Pagination
+ * ------------------------------------------------------------------------- */
+
+.bh-pagination {
+    padding-top: var(--bh-pagination-padding-y);
+    padding-bottom: var(--bh-pagination-padding-y);
+}
+
+.bh-pagination.bh-loading {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.bh-pagination-inner {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bh-pagination-gap);
+}
+
+.bh-pagination-info {
+    display: flex;
+    align-items: center;
+}
+
+.bh-pagination-text {
+    margin-right: calc(var(--_bh-spacing) * 0.5);
+}
+
+.bh-pagination-info .bh-pagesize {
+    box-sizing: border-box;
+    border-radius: var(--bh-control-radius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--bh-control-border);
+    background-color: var(--bh-control-bg);
+    padding: calc(var(--_bh-spacing) * 0.375) calc(var(--_bh-spacing) * 0.5);
+    font-weight: 400;
+    color: var(--bh-control-color);
+    outline-width: 0;
+}
+
+.bh-pagination-info .bh-pagesize:focus {
+    box-shadow: 0 0 0 1px var(--bh-control-focus-ring);
+}
+
+.bh-pagination-number {
+    display: inline-flex;
+    align-items: center;
+}
+
+.bh-pagination-number > :not([hidden]) ~ :not([hidden]) {
+    margin-left: var(--bh-page-gap);
+}
+
+.bh-pagination .bh-page-item {
+    display: grid;
+    height: var(--bh-page-button-size);
+    width: var(--bh-page-button-size);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    place-content: center;
+    border-radius: var(--bh-page-button-radius);
+    border: 1px solid var(--bh-page-button-border);
+    background-color: var(--bh-page-button-bg);
+    background-image: none;
+    padding: 0.375rem 0.625rem;
+    color: var(--bh-page-button-color);
+    outline-width: 0;
+    -webkit-appearance: button;
+}
+
+.bh-pagination .bh-page-item:hover {
+    border-color: var(--bh-page-button-active-bg);
+    background-color: var(--bh-page-button-active-bg);
+    color: var(--bh-page-button-active-color);
+    transition-duration: var(--bh-transition-duration);
+}
+
+.bh-pagination .bh-page-item.bh-disabled:not(.bh-active) {
+    pointer-events: none;
+    opacity: var(--bh-page-button-disabled-opacity);
+}
+
+.bh-pagination .bh-page-item.bh-active {
+    border-color: var(--bh-page-button-active-bg);
+    background-color: var(--bh-page-button-active-bg);
+    color: var(--bh-page-button-active-color);
+}
+
+@media (min-width: 640px) {
+    .bh-pagination-inner {
+        flex-direction: row;
+    }
+
+    .bh-pagination-number {
+        margin-left: auto;
+    }
+}

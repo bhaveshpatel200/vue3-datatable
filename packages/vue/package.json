@@ -1,0 +1,83 @@
+{
+    "name": "@bhplugin/vue3-datatable",
+    "version": "4.0.0-beta.0",
+    "private": true,
+    "description": "Vue 3 data table with sorting, filtering, search, pagination, selection and CSV export. Zero dependencies.",
+    "license": "MIT",
+    "author": {
+        "name": "Bhavesh Patel",
+        "email": "bhavesh.patel200@gmail.com"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/bhaveshpatel200/vue3-datatable.git",
+        "directory": "packages/vue"
+    },
+    "bugs": {
+        "url": "https://github.com/bhaveshpatel200/vue3-datatable/issues"
+    },
+    "homepage": "https://vue3-datatable-document.vercel.app",
+    "funding": "https://github.com/sponsors/bhaveshpatel200",
+    "keywords": [
+        "component",
+        "data-grid",
+        "data-table",
+        "datagrid",
+        "datatable",
+        "filter",
+        "grid",
+        "nuxt",
+        "pagination",
+        "sorting",
+        "table",
+        "typescript",
+        "vue",
+        "vue datatable",
+        "vue grid",
+        "vue table",
+        "vue3",
+        "vue3 datatable",
+        "vue3 grid",
+        "vue3 table",
+        "vue3-datatable",
+        "vuejs"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./style.css": "./dist/style.css",
+        "./nuxt": {
+            "types": "./dist/nuxt.d.ts",
+            "import": "./dist/nuxt.js"
+        }
+    },
+    "peerDependencies": {
+        "vue": ">=3.5.0"
+    },
+    "scripts": {
+        "build": "vite build",
+        "check:size": "node scripts/check-size.mjs",
+        "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+    },
+    "devDependencies": {
+        "@bhplugin/datatable-core": "workspace:*",
+        "@microsoft/api-extractor": "^7.60.1",
+        "@vitejs/plugin-vue": "^6.0.11",
+        "@vue/test-utils": "^2.6.0",
+        "happy-dom": "^21.0.4",
+        "lightningcss": "^1.33.0",
+        "vite": "^8.3.8",
+        "vite-plugin-dts": "^5.1.2",
+        "vue": "^3.5.45",
+        "vue-tsc": "^3.3.14"
+    }
+}

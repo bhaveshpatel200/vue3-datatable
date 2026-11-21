@@ -1,5 +1,9 @@
 # @bhplugin/vue3-datatable
 
+> **This branch (`v4-rewrite`) is version 4, in development.** It isn't released yet. The v4 documentation is in [packages/vue/README.md](packages/vue/README.md), and the [v3 → v4 migration guide](docs/migration-v3-to-v4.md) lists every change. The documentation below still describes version 3, the current release on the `main` branch.
+>
+> Try v4 locally: `pnpm install`, then `pnpm dev` opens the playground. `pnpm test:visual` compares v4 with v3 screenshot by screenshot.
+
 A zero-dependency Vue 3 datatable component with client/server-side pagination, sorting, filtering, row selection, and custom cell rendering.
 
 ## Example
@@ -217,10 +221,6 @@ yarn add @bhplugin/vue3-datatable
 ## License
 
 **@bhplugin/vue3-datatable** is open-sourced software licensed under the [MIT license](http://opensource.org/licenses/MIT).
-
-## Our other plugins
-
-### Angular Datatable - [**@bhplugin/ng-datatable**](https://www.npmjs.com/package/@bhplugin/ng-datatable)
 
 ## Support
 

@@ -1,0 +1,13 @@
+{
+    "name": "@bhplugin/datatable-styles",
+    "version": "0.0.0",
+    "private": true,
+    "description": "The shared stylesheet for the bhplugin data tables. Copied into each framework package at build time.",
+    "license": "MIT",
+    "files": [
+        "src"
+    ],
+    "exports": {
+        "./datatable.css": "./src/datatable.css"
+    }
+}
